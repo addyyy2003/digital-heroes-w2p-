@@ -3,7 +3,8 @@ import sharp from 'sharp';
 import { parse } from 'csv-parse/sync';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
-const archiver = require("archiver");
+const _archiverRaw = require("archiver");
+const archiver = typeof _archiverRaw === "function" ? _archiverRaw : (_archiverRaw.default || _archiverRaw.create || _archiverRaw);
 import { PassThrough } from 'stream';
 import { supabaseAdmin } from '../config/supabase.js';
 
