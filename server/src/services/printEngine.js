@@ -167,7 +167,7 @@ export async function generateProductionPackage(order, product, csvText = null) 
   const cleanType = product.division.replace(/[^a-zA-Z0-9]/g, '');
   const folderName = `${order.order_number}_${cleanType}_${dateTag}_Output`;
 
-  const archive = archiver('zip', { zlib: { level: 9 } });
+  const archive = typeof archiver === 'function' ? archiver('zip', { zlib: { level: 9 } }) : new archiver.Archiver('zip', { zlib: { level: 9 } });
   const passThrough = new PassThrough();
   const chunks = [];
   passThrough.on('data', (c) => chunks.push(c));
