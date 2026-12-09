@@ -170,7 +170,14 @@ export default function ProductStudioPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    apiRequest('/products').then((prods) => {
+    async function loadProducts() {
+      let prods = [];
+      try {
+        prods = await apiRequest('/products');
+      } catch (err) {
+        const { data } = await supabase.from('products').select('*').eq('active', true).order('created_at', { ascending: true });
+        prods = data || [];
+      }
       setProducts(prods);
       const initial = prods.find((p) => p.id === searchParams.get('productId')) || prods[0];
       if (initial) {
@@ -179,7 +186,8 @@ export default function ProductStudioPage() {
         if (!searchParams.get('h')) setHeightMm(initial.default_height_mm);
         if (!searchParams.get('mat')) setMaterialId(initial.materials?.[0]?.id || '');
       }
-    });
+    }
+    loadProducts();
   }, []);
 
   const product = products.find((p) => p.id === productId) || products[0];
