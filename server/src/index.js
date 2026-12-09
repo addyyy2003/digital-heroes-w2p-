@@ -11,11 +11,15 @@ const PORT = Number(process.env.PORT) || 5000;
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL ? [process.env.CLIENT_URL, 'http://localhost:5173'] : '*',
+    origin: true,
     credentials: true
   })
 );
 app.use(express.json({ limit: '15mb' }));
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', service: 'digital-heroes-w2p-api' });
+});
 
 app.use('/api', apiRoutes);
 
@@ -28,5 +32,3 @@ const server = http.createServer(app);
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Digital Heroes W2P Server listening on http://localhost:${PORT}`);
 });
-
-setInterval(() => {}, 1 << 30);
