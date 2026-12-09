@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 
-const RAW_API_URL = (import.meta.env.VITE_API_URL || '').trim();
+const RAW_MATCH = (import.meta.env.VITE_API_URL || '').trim().match(/https?:\/\/[^\s\)\]]+/);
+const RAW_API_URL = RAW_MATCH ? RAW_MATCH[0] : '';
 const API_URL = RAW_API_URL
   ? (RAW_API_URL.endsWith('/api') ? RAW_API_URL : `${RAW_API_URL.replace(/\/+$/, '')}/api`)
   : (window.location.hostname === 'localhost'
