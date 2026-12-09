@@ -1,6 +1,11 @@
 import { supabase } from './supabase';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const RAW_API_URL = (import.meta.env.VITE_API_URL || '').trim();
+const API_URL = RAW_API_URL
+  ? (RAW_API_URL.endsWith('/api') ? RAW_API_URL : `${RAW_API_URL.replace(/\/+$/, '')}/api`)
+  : (window.location.hostname === 'localhost'
+      ? 'http://localhost:5001/api'
+      : 'https://digital-heroes-w2p-api.onrender.com/api');
 
 export async function apiRequest(path, options = {}) {
   const { data: { session } } = await supabase.auth.getSession();
@@ -17,7 +22,12 @@ export async function apiRequest(path, options = {}) {
     headers
   });
 
-  const payload = await res.json().catch(() => ({}));
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(`API returned non-JSON response (${res.status}) from ${API_URL}${path}`);
+  }
+
+  const payload = await res.json();
   if (!res.ok) {
     throw new Error(payload.error || `Request failed (${res.status})`);
   }
